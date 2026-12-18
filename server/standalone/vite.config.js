@@ -3,7 +3,6 @@ import { defineConfig, loadEnv } from 'vite';
 import { resolveAllowedHosts } from '../../build/allowedHosts.js';
 import { createBrowserViteConfig } from '../../build/vite.js';
 import { localProviderPlugins } from '../providers/local.js';
-import { localMcpPlugin } from '../mcp/plugin.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { conformanceReferencesPlugin } from './conformance-references.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
@@ -46,7 +45,7 @@ export function standaloneConfig(
         gemini: { tools },
         nominatimStorageDir,
       }),
-      localMcpPlugin(),
+      // 한국판: MCP 서버는 MVP에서 쓰지 않는다 (계획서 3.2).
       googleTokenUnavailablePlugin(),
       conformanceReferencesPlugin(),
       apiNotFoundPlugin(),

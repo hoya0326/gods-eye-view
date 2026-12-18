@@ -23,6 +23,7 @@ import { radioBrowserProxy } from './radio.js';
 import { gbfsProxy } from './gbfs.js';
 import { localReceiversProxy } from './local-receivers.js';
 import { transitProxy } from './transit.js';
+import { gwangjuBusProxy } from './kr/gwangjuBus.js';
 import { railProxy } from './rail.js';
 import { adsbLolProxy } from './aircraft/adsb-lol.js';
 import { aisLiveProxy } from './vessels/ais-live.js';
@@ -45,6 +46,7 @@ import { cycloneProxy } from './cyclones.js';
 import { windProxy } from './wind.js';
 import { libraryProxy } from './library.js';
 import { layerCountsEndpoint } from './common/layerCounts.js';
+import { honeypotProxy } from './kr/honeypot.js';
 
 /**
  * Construct the local provider plugins in their established order.
@@ -84,6 +86,7 @@ function localProviderPlugins({
     radioBrowserProxy(),
     gbfsProxy(),
     localReceiversProxy(),
+    gwangjuBusProxy(), // before transitProxy: adds Gwangju to /api/transit
     transitProxy(),
     railProxy(),
     adsbLolProxy(),
@@ -108,6 +111,7 @@ function localProviderPlugins({
     newsProxy(),
     inaturalistProxy(),
     acartiaProxy(),
+    honeypotProxy(), // 한국판: 허니팟 공격 레이어 (계획서 7.4)
     layerCountsEndpoint(countReaders),
     keySetupEndpoint(),
   ];
