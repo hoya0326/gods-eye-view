@@ -58,7 +58,7 @@ test('without a matching language or script, a site uses its data name', () => {
 test('the kept name keys cover English and every shipped language, and no other', () => {
   for (const language of ['en', ...LOCALES, 'zh-Hans', 'zh'])
     assert.ok(installationNameLanguages.includes(language), language);
-  assert.equal(installationNameLanguages.includes('ko'), false);
+  assert.equal(installationNameLanguages.includes('nl'), false);
 });
 
 test('a mapped name already in the UI language’s script is kept before English', () => {
@@ -134,6 +134,7 @@ test('every shipped locale keeps a mapped name written in its own script', () =>
     ru: cyrillic,
     uk: cyrillic,
     ja: hanKana,
+    ko: '오산 공군기지',
     'zh-CN': hanKana,
     'zh-Hant': hanKana,
   };

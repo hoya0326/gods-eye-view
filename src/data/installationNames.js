@@ -60,6 +60,7 @@ const SCRIPT_BY_LOCALE = Object.freeze({
   ru: CYRILLIC,
   uk: CYRILLIC,
   ja: HAN_KANA,
+  ko: /\p{Script_Extensions=Hangul}/u,
   'zh-CN': HAN,
   'zh-Hant': HAN,
 });

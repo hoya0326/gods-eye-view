@@ -160,8 +160,9 @@ test('a site keeps its English name for data, its original name and its names in
       'name:ru': 'Авиабаза Балад',
       'name:zh-Hans': '巴拉德空军基地',
       'name:zh': '巴拉德',
-      // Dropped: an unshipped language, keys that are not a language, a blank name.
       'name:ko': '발라드 공군 기지',
+      // Dropped: an unshipped language, keys that are not a language, a blank name.
+      'name:nl': 'Vliegbasis Balad',
       'name:etymology:wikidata': 'Q1',
       old_name: 'Al Bakr',
       'name:de': '   ',
@@ -175,6 +176,7 @@ test('a site keeps its English name for data, its original name and its names in
     ru: 'Авиабаза Балад',
     'zh-Hans': '巴拉德空军基地',
     zh: '巴拉德',
+    ko: '발라드 공군 기지',
   });
 });
 
