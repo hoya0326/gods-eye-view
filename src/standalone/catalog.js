@@ -2,7 +2,6 @@ import { createSurfaceServices } from '../app/surfaceServices.js';
 import { createApplicationRequestServices } from '../services/requests.js';
 import { createApplicationCatalog } from '../app/constructCatalog.js';
 import { createStandaloneLayerSources } from './layerSources.js';
-import { hideKrExcludedLayers } from '../kr/profile.js';
 export { createStandaloneReferenceSources } from './layerSources.js';
 
 /** Create fresh layer instances using the existing standalone source choices. */
@@ -16,7 +15,7 @@ export function createStandaloneCatalog({
     signal,
   }),
 } = {}) {
-  const catalog = createApplicationCatalog({
+  return createApplicationCatalog({
     nepalBoundaryResolver,
     surface,
     sources: createStandaloneLayerSources(sources),
@@ -27,7 +26,6 @@ export function createStandaloneCatalog({
       maxLabels: import.meta.env?.VITE_AIS_LIVE_LABEL_MAX_ROWS,
     },
   });
-  return hideKrExcludedLayers(catalog);
 }
 
 // Direct compatibility callers share one catalog; application startup supplies its own.
