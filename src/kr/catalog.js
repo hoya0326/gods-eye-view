@@ -1,12 +1,12 @@
-import { createLayerCatalog } from '../app/catalog.js';
 import { overlayHost } from '../app/layers/overlayHost.js';
 import * as picking from '../data/pickRegistry.js';
 import { isPointerFree } from '../data/inputOwnership.js';
 import { createKrLightningLayer } from './lightning.js';
 
 /**
- * 한국판 레이어를 원본 카탈로그 뒤에 붙인다. 원본 constructCatalog.js는 건드리지 않는다.
- * 공유 링크·저장 상태에 들어가지 않는 local-only로 등록한다 (공유 링크 토큰은 원본과 충돌할 수 있다).
+ * 원본 카탈로그를 고치지 않고 한국판 레이어를 덧붙인다 (구조분석 4장: 지우지 말고 호스트에서).
+ * 덧붙인 레이어는 local-only: 공유 링크·저장 상태에 들어가지 않는다.
+ * 패널에는 원본 그룹에 없는 id라 "Other layers" 아래에 레이어의 name으로 보인다.
  */
 export function withKrLayers(
   catalog,
@@ -18,11 +18,16 @@ export function withKrLayers(
     }),
   ],
 ) {
-  return createLayerCatalog(
-    [...catalog.layers, ...layers],
-    [
+  const byId = new Map(layers.map((layer) => [layer.id, layer]));
+  return Object.freeze({
+    ...catalog,
+    layers: Object.freeze([...catalog.layers, ...layers]),
+    metadata: Object.freeze([
       ...catalog.metadata,
-      ...layers.map(({ id }) => ({ id, disposition: 'local-only' })),
-    ],
-  );
+      ...layers.map(({ id }) =>
+        Object.freeze({ id, disposition: 'local-only' }),
+      ),
+    ]),
+    get: (id) => catalog.get(id) ?? byId.get(id),
+  });
 }

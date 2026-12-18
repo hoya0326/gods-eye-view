@@ -1,5 +1,4 @@
 import { createStandaloneCatalog } from './catalog.js';
-import { withKrLayers } from '../kr/catalog.js';
 import { createStandalonePlaceSearch } from './placeSearch.js';
 import { CITY_POIS } from '../cityPois.js';
 import { createApplication } from '../app/application.js';
@@ -11,6 +10,7 @@ import { createStandaloneTools } from './tools.js';
 import { applyDocumentTranslations, followPageLocale } from '../i18n/page.js';
 import { mountApplicationViews } from '../ui/views/index.js';
 import { createGoogleTokenSource } from '../maps/googleTokens.js';
+import { withKrLayers } from '../kr/catalog.js';
 
 // The existing controls and layer catalog contain page-scoped state.
 let constructed = false;
@@ -88,7 +88,7 @@ export function createStandaloneApplication({
         signal: context.signal,
         surface: scene.operations.surface,
       });
-      // 한국판: 기상청 낙뢰 등 한국 레이어를 원본 카탈로그 뒤에 붙인다.
+      // 한국판: 허니팟 공격 등 src/kr 레이어를 원본 카탈로그 뒤에 덧붙인다.
       catalog = withKrLayers(catalog);
       return scene;
     },
