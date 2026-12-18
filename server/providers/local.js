@@ -45,6 +45,7 @@ import { cycloneProxy } from './cyclones.js';
 import { windProxy } from './wind.js';
 import { libraryProxy } from './library.js';
 import { layerCountsEndpoint } from './common/layerCounts.js';
+import { publicLookupProxy } from './kr/publicLookup.js';
 
 /**
  * Construct the local provider plugins in their established order.
@@ -108,6 +109,7 @@ function localProviderPlugins({
     newsProxy(),
     inaturalistProxy(),
     acartiaProxy(),
+    publicLookupProxy(),
     layerCountsEndpoint(countReaders),
     keySetupEndpoint(),
   ];
