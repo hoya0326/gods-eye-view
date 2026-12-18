@@ -1,0 +1,44 @@
+{
+  "response": {
+    "header": { "resultCode": "00", "resultMsg": "NORMAL SERVICE." },
+    "body": {
+      "items": {
+        "item": [
+          {
+            "gpslati": 35.1468,
+            "gpslong": 126.9223,
+            "nodeid": "GJB5000001",
+            "nodenm": "금남로4가역",
+            "nodeord": 12,
+            "routenm": "518",
+            "routetp": "간선버스",
+            "vehicleno": "광주70자1234"
+          },
+          {
+            "gpslati": 35.1762,
+            "gpslong": 126.9056,
+            "nodeid": "GJB5000002",
+            "nodenm": "전남대후문",
+            "nodeord": 31,
+            "routenm": 518,
+            "routetp": "간선버스",
+            "vehicleno": "광주70자5678"
+          },
+          {
+            "gpslati": 0,
+            "gpslong": 0,
+            "nodeid": "GJB5000003",
+            "nodenm": "좌표 없음",
+            "nodeord": 40,
+            "routenm": "518",
+            "routetp": "간선버스",
+            "vehicleno": "광주70자9999"
+          }
+        ]
+      },
+      "numOfRows": 100,
+      "pageNo": 1,
+      "totalCount": 3
+    }
+  }
+}
