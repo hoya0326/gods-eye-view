@@ -45,6 +45,7 @@ import { cycloneProxy } from './cyclones.js';
 import { windProxy } from './wind.js';
 import { libraryProxy } from './library.js';
 import { layerCountsEndpoint } from './common/layerCounts.js';
+import { honeypotProxy } from './kr/honeypot.js';
 
 /**
  * Construct the local provider plugins in their established order.
@@ -108,6 +109,7 @@ function localProviderPlugins({
     newsProxy(),
     inaturalistProxy(),
     acartiaProxy(),
+    honeypotProxy(), // 한국판: 허니팟 공격 레이어 (계획서 7.4)
     layerCountsEndpoint(countReaders),
     keySetupEndpoint(),
   ];
