@@ -1,4 +1,5 @@
 import { createStandaloneCatalog } from './catalog.js';
+import { withKrLayers } from '../kr/catalog.js';
 import { createStandalonePlaceSearch } from './placeSearch.js';
 import { CITY_POIS } from '../cityPois.js';
 import { createApplication } from '../app/application.js';
@@ -87,6 +88,8 @@ export function createStandaloneApplication({
         signal: context.signal,
         surface: scene.operations.surface,
       });
+      // 한국판: 기상청 낙뢰 등 한국 레이어를 원본 카탈로그 뒤에 붙인다.
+      catalog = withKrLayers(catalog);
       return scene;
     },
     createControls: (context) =>
