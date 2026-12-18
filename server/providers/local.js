@@ -46,6 +46,7 @@ import { cycloneProxy } from './cyclones.js';
 import { windProxy } from './wind.js';
 import { libraryProxy } from './library.js';
 import { layerCountsEndpoint } from './common/layerCounts.js';
+import { kmaLightningProxy } from './kr/kmaLightning.js';
 
 /**
  * Construct the local provider plugins in their established order.
@@ -110,6 +111,7 @@ function localProviderPlugins({
     newsProxy(),
     inaturalistProxy(),
     acartiaProxy(),
+    kmaLightningProxy(), // 한국판: 기상청 낙뢰 (/api/kr/lightning)
     layerCountsEndpoint(countReaders),
     keySetupEndpoint(),
   ];

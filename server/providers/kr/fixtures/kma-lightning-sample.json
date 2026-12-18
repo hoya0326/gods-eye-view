@@ -1,0 +1,56 @@
+{
+  "response": {
+    "header": { "resultCode": "00", "resultMsg": "NORMAL_SERVICE" },
+    "body": {
+      "dataType": "JSON",
+      "items": {
+        "item": [
+          {
+            "altitudeKm": 0,
+            "dateTime": "20260712153012",
+            "errorRangeKm": 0.102,
+            "flashId": "None",
+            "intensity": -21.4,
+            "lgtType": 1,
+            "nsfrac": 6,
+            "opservationPoint": "11,15,10,14,12,19,17,9",
+            "quality": "0",
+            "sensorCount": 10,
+            "strokesId": 654866,
+            "wgs84Lat": 35.161,
+            "wgs84Lon": 126.851,
+            "wktInfo": "0101000020E6100000"
+          },
+          {
+            "altitudeKm": 0,
+            "dateTime": "20260712152540",
+            "errorRangeKm": 0.25,
+            "flashId": "None",
+            "intensity": 38.2,
+            "lgtType": 1,
+            "nsfrac": 12,
+            "opservationPoint": "11,15,10,14,0,0,0,0",
+            "quality": "0",
+            "sensorCount": 4,
+            "strokesId": 654867,
+            "wgs84Lat": 35.03,
+            "wgs84Lon": 126.71,
+            "wktInfo": "0101000020E6100000"
+          },
+          {
+            "altitudeKm": 4.6,
+            "dateTime": "bad-time",
+            "intensity": -9.4,
+            "lgtType": 1,
+            "strokesId": 654868,
+            "wgs84Lat": 35.2,
+            "wgs84Lon": 126.9
+          }
+        ]
+      },
+      "numOfRows": 1000,
+      "pageNo": 1,
+      "totalCount": 3
+    }
+  }
+}
