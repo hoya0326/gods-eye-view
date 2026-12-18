@@ -70,6 +70,7 @@ async function standaloneStartup(Cesium, credentials, fetchImpl) {
     },
     followPageLocale: () => () => {},
     mountApplicationViews() {},
+    mountKrThreatPanel() {},
     applyDocumentTranslations() {},
     CITY_POIS: [],
     createApplication: (options) => options,
