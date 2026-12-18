@@ -155,7 +155,7 @@ test('build helper does not discover environment values or construct local provi
 test('root config keeps the standalone provider order', () => {
   const config = standaloneConfig({ mode: 'test' }, { nominatimStorageDir });
   const standaloneProviders = config.plugins
-    .slice(5, -8)
+    .slice(5, -7)
     .map((plugin) => plugin.name);
   assert.equal(
     standaloneProviders.filter((name) => name === 'gemini-live-proxy').length,
@@ -171,9 +171,9 @@ test('root config keeps the standalone provider order', () => {
       .localProviderPlugins({ nominatimStorageDir })
       .map((plugin) => plugin.name),
   );
-  assert.equal(config.plugins.at(-9).name, 'gev-key-setup');
-  // Token fallback follows real providers and local MCP before the API 404.
-  assert.equal(config.plugins.at(-8).name, 'local-mcp');
+  assert.equal(config.plugins.at(-8).name, 'gev-key-setup');
+  // 한국판: MCP 서버는 켜지 않는다. Token fallback follows real providers before the API 404.
+  assert.ok(!config.plugins.some((plugin) => plugin.name === 'local-mcp'));
   assert.equal(config.plugins.at(-7).name, 'google-token-unavailable');
   // Dev-only, under its own path.
   assert.equal(config.plugins.at(-6).name, 'conformance-references');
