@@ -96,9 +96,9 @@
 
 /* Translated titles run longer (Aktuelle Bilddaten), so a collapsed rail
    launcher sets them in compact type rather than pushing the disclosure
-   button out of the card or cutting the word short. Chinese and Japanese
+   button out of the card or cutting the word short. Chinese, Japanese and Korean
    titles fit at full size and stay at or above their 9px floor (cjk.css). */
-html:not([lang='en']):not(:lang(zh)):not(:lang(ja))
+html:not([lang='en']):not(:lang(zh)):not(:lang(ja)):not(:lang(ko))
   :is(#left-panel-stack, #right-context-rail)
   > .panel-collapsible.collapsed
   > [class$='-panel-inner']

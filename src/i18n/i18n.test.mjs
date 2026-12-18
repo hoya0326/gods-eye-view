@@ -86,7 +86,7 @@ test('resolveLocale: ?lang= wins, then the stored choice, then browser languages
     resolveLocale({
       location: { search: '?lang=xx' },
       storage: memoryStorage(),
-      languages: ['ko-KR', 'ru-RU'],
+      languages: ['nl-NL', 'ru-RU'],
     }),
     'ru',
   );
@@ -102,7 +102,7 @@ test('resolveLocale: ?lang= wins, then the stored choice, then browser languages
     resolveLocale({
       location: { search: '' },
       storage: memoryStorage(),
-      languages: ['ko'],
+      languages: ['nl'],
     }),
     'en',
   );

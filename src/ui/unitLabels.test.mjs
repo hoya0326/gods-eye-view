@@ -55,3 +55,14 @@ test('Japanese unit words follow the number directly; symbols keep the space', (
     setLocale('en');
   }
 });
+
+test('Korean unit words follow the number directly; symbols keep the space', () => {
+  try {
+    setLocale('ko');
+    assert.equal(formatQuantity(5, 'min'), '5분');
+    assert.equal(formatQuantity(1, 'h'), '1시간');
+    assert.equal(formatQuantity(95, 'kt'), '95\u00a0kt');
+  } finally {
+    setLocale('en');
+  }
+});

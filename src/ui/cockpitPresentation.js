@@ -139,11 +139,11 @@ export function formatCockpitDistance(distanceM) {
 }
 
 /**
- * Upper-case a cockpit unit the HUD way (`9.5 KM`), except in Chinese and
- * Japanese, which have no case and keep units as the catalog writes them.
+ * Upper-case a cockpit unit the HUD way (`9.5 KM`), except in Chinese,
+ * Japanese and Korean, which have no case and keep units as the catalog writes them.
  */
 export function cockpitUnitCase(text) {
-  return /^(zh|ja)(-|$)/.test(getLocale()) ? text : text.toUpperCase();
+  return /^(zh|ja|ko)(-|$)/.test(getLocale()) ? text : text.toUpperCase();
 }
 
 export function formatCockpitWindDirection(value) {

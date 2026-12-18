@@ -8,6 +8,7 @@ export const LOCALES = Object.freeze([
   'he',
   'it',
   'ja',
+  'ko',
   'pt',
   'ru',
   'sv',
