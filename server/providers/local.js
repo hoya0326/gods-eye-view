@@ -23,6 +23,7 @@ import { radioBrowserProxy } from './radio.js';
 import { gbfsProxy } from './gbfs.js';
 import { localReceiversProxy } from './local-receivers.js';
 import { transitProxy } from './transit.js';
+import { gwangjuBusProxy } from './kr/gwangjuBus.js';
 import { railProxy } from './rail.js';
 import { adsbLolProxy } from './aircraft/adsb-lol.js';
 import { aisLiveProxy } from './vessels/ais-live.js';
@@ -84,6 +85,7 @@ function localProviderPlugins({
     radioBrowserProxy(),
     gbfsProxy(),
     localReceiversProxy(),
+    gwangjuBusProxy(), // before transitProxy: adds Gwangju to /api/transit
     transitProxy(),
     railProxy(),
     adsbLolProxy(),
