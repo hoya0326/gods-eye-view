@@ -4,16 +4,26 @@ import { bindFakeDraw } from '../testSupport/fakeDrawPort.mjs';
 import { attackArc, arcWidthPx, createHoneypotLayer } from './honeypot.js';
 import { withKrLayers } from './catalog.js';
 
+const TARGET = { lat: 37.57, lon: 126.98, label: 'Seoul' };
 const SNAPSHOT = {
   layer: 'kr-honeypot',
   status: 'ok',
   fetchedAt: '2026-12-18T12:00:00.000Z',
   source: 'Cowrie 허니팟 (직접 운영)',
   count: 2,
-  target: { lat: 37.57, lon: 126.98, label: 'Seoul' },
   items: [
-    { id: 'CN:Beijing', lat: 39.9, lon: 116.41, props: { total: 100 } },
-    { id: 'BR:São Paulo', lat: -23.55, lon: -46.63, props: { total: 1 } },
+    {
+      id: 'CN:Beijing',
+      lat: 39.9,
+      lon: 116.41,
+      props: { total: 100, target: TARGET },
+    },
+    {
+      id: 'BR:São Paulo',
+      lat: -23.55,
+      lon: -46.63,
+      props: { total: 1, target: TARGET },
+    },
   ],
 };
 
@@ -79,7 +89,6 @@ test('the layer draws one arc per origin plus the honeypot dot, and reports stat
     count: 0,
     items: [],
   };
-  delete snapshot.target;
   assert.equal(await layer.update(), false);
   assert.equal(arcs.items.size, 0);
   assert.match(layer.getStats().error, /HONEYPOT_API_URL/);

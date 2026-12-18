@@ -14,6 +14,7 @@ const EARTH_RADIUS_M = 6_371_000;
 const STATUS_TEXT = {
   no_key: '허니팟 미연결 (.env의 HONEYPOT_API_URL·TOKEN)',
   error: '허니팟 API에 닿지 않음 (SSH 터널 확인)',
+  quota_exceeded: '호출 한도 초과',
 };
 
 /** 표준 캐시 항목을 받는다. 형식이 깨졌으면 throw. */
@@ -83,8 +84,10 @@ export function createHoneypotLayer({
     if (arcs) arcs.show = dots.show = visible;
   }
 
-  function draw({ items, target }) {
-    if (!target || !items.length) {
+  function draw(items) {
+    // 도착점(허니팟 위치)은 서버가 각 항목의 props.target에 넣어 준다.
+    const target = items[0]?.props?.target;
+    if (!target) {
       arcs.set([]);
       dots.set([]);
       return;
@@ -152,13 +155,13 @@ export function createHoneypotLayer({
       try {
         const snapshot = await fetchSnapshot({ signal: current.signal });
         if (request !== current || !enabled) return false;
-        // error여도 서버가 1시간 안의 마지막 집계를 함께 주면 그것을 그린다.
-        draw(snapshot);
+        // 갱신이 실패해도 폴러는 마지막 항목을 그 시각(fetchedAt)과 함께 지킨다.
+        draw(snapshot.items);
         stats = {
           count: snapshot.items.length,
           lastUpdate: Date.parse(snapshot.fetchedAt) || null,
           error: STATUS_TEXT[snapshot.status] ?? null,
-          stale: snapshot.stale === true,
+          stale: snapshot.status !== 'ok' && snapshot.items.length > 0,
         };
         return snapshot.status === 'ok' || snapshot.status === 'empty';
       } catch (error) {
@@ -166,7 +169,7 @@ export function createHoneypotLayer({
         stats = {
           ...stats,
           error: error?.message || 'honeypot unavailable',
-          stale: false,
+          stale: stats.count > 0,
         };
         return false;
       } finally {

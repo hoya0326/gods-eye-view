@@ -31,9 +31,11 @@ const ENV = {
   HONEYPOT_API_TOKEN: 't'.repeat(64),
 };
 
+/** The plugin with its route handler and poller, never started. */
 function install(options) {
   let handler;
-  honeypotProxy(options).configureServer({
+  const plugin = honeypotProxy({ autoStart: false, ...options });
+  plugin.configureServer({
     middlewares: {
       use(path, callback) {
         assert.equal(path, HONEYPOT_ROUTE);
@@ -41,32 +43,28 @@ function install(options) {
       },
     },
   });
-  return async (method = 'GET') => {
+  const get = (method = 'GET') => {
     const res = {
-      headers: {},
       writeHead(status) {
         this.status = status;
       },
-      setHeader() {},
       end(body) {
-        this.status ??= this.statusCode;
         this.body = JSON.parse(body);
       },
     };
-    await handler(
-      { url: '/', method, headers: {}, socket: { remoteAddress: 'local' } },
-      res,
-    );
+    handler({ url: '/', method, headers: {} }, res);
     return res;
   };
+  return { get, poll: () => plugin.api.poller.pollOnce() };
 }
 
-test('no token or URL answers no_key without calling the honeypot', async () => {
-  const get = install({
+test('no token or URL is no_key, without calling the honeypot', async () => {
+  const { get, poll } = install({
     env: {},
     fetchImpl: () => assert.fail('must not fetch'),
   });
-  const { status, body } = await get();
+  await poll();
+  const { status, body } = get();
   assert.equal(status, 200);
   assert.deepEqual(body, {
     layer: 'kr-honeypot',
@@ -78,9 +76,9 @@ test('no token or URL answers no_key without calling the honeypot', async () => 
   });
 });
 
-test('maps the aggregate to the standard shape, with the bearer token', async () => {
+test('maps the aggregate to standard items, with the bearer token', async () => {
   const calls = [];
-  const get = install({
+  const { get, poll } = install({
     env: ENV,
     now: () => Date.UTC(2026, 11, 18, 12),
     fetchImpl: async (url, init) => {
@@ -88,17 +86,17 @@ test('maps the aggregate to the standard shape, with the bearer token', async ()
       return Response.json(AGGREGATE);
     },
   });
-  const { body } = await get();
+  await poll();
   assert.deepEqual(calls, [
     {
       url: 'http://127.0.0.1:8022/v1/attacks?hours=24',
       auth: `Bearer ${ENV.HONEYPOT_API_TOKEN}`,
     },
   ]);
+  const { body } = get();
   assert.equal(body.status, 'ok');
   assert.equal(body.fetchedAt, '2026-12-18T12:00:00.000Z');
   assert.equal(body.count, 1); // 좌표가 깨진 행은 버린다
-  assert.deepEqual(body.target, { lat: 37.57, lon: 126.98, label: 'Seoul' });
   assert.deepEqual(body.items[0], {
     id: 'CN:Beijing:39.9,116.41',
     lat: 39.9,
@@ -115,64 +113,57 @@ test('maps the aggregate to the standard shape, with the bearer token', async ()
       commands: 1,
       downloads: 1,
       uniqueSources: 2,
+      target: { lat: 37.57, lon: 126.98, label: 'Seoul' },
     },
   });
-  await get(); // 1분 캐시
-  assert.equal(calls.length, 1);
 });
 
 test('an empty window is empty, not error', async () => {
-  const get = install({
+  const { get, poll } = install({
     env: ENV,
     fetchImpl: async () => Response.json({ ...AGGREGATE, origins: [] }),
   });
-  const { body } = await get();
-  assert.equal(body.status, 'empty');
-  assert.equal(body.count, 0);
+  await poll();
+  assert.equal(get().body.status, 'empty');
 });
 
-test('a failed refresh is error and keeps the last aggregate, marked stale', async () => {
-  let clock = 0;
+test('a failed refresh is error and keeps the last items at their age', async () => {
   let up = true;
-  const get = install({
+  const { get, poll } = install({
     env: ENV,
-    now: () => clock,
     fetchImpl: async () => {
       if (!up) throw new TypeError('fetch failed');
       return Response.json(AGGREGATE);
     },
   });
-  assert.equal((await get()).body.status, 'ok');
+  await poll();
+  const before = get().body;
   up = false;
-  clock += 61_000;
-  const { body } = await get();
-  assert.equal(body.status, 'error');
-  assert.equal(body.error, 'unreachable');
-  assert.equal(body.stale, true);
-  assert.equal(body.count, 1);
-  clock += 2 * 60 * 60 * 1000; // 1시간이 넘으면 옛 집계를 내지 않는다
-  const late = (await get()).body;
-  assert.equal(late.status, 'error');
-  assert.equal(late.count, 0);
+  await poll();
+  const after = get().body;
+  assert.equal(after.status, 'error');
+  assert.equal(after.count, 1);
+  assert.equal(after.fetchedAt, before.fetchedAt);
 });
 
-test('a 401 from the honeypot is error, and a plain-http remote URL is refused', async () => {
-  const denied = install({
-    env: ENV,
-    fetchImpl: async () => new Response('{}', { status: 401 }),
-  });
-  assert.equal((await denied()).body.status, 'error');
-
-  const remote = install({
+test('a 401 or malformed answer is error; plain http off the tunnel never sends the token', async () => {
+  for (const reply of [
+    () => new Response('{}', { status: 401 }),
+    () => Response.json({ origins: 'nope' }),
+  ]) {
+    const { get, poll } = install({ env: ENV, fetchImpl: async () => reply() });
+    await poll();
+    assert.equal(get().body.status, 'error');
+  }
+  const { get, poll } = install({
     env: { ...ENV, HONEYPOT_API_URL: 'http://203.0.113.5:8022' },
     fetchImpl: () => assert.fail('token must not leave over plain http'),
   });
-  const { body } = await remote();
-  assert.equal(body.status, 'error');
-  assert.equal(body.error, 'insecure_url');
+  await poll();
+  assert.equal(get().body.status, 'error');
 });
 
-test('only GET', async () => {
-  const get = install({ env: {} });
-  assert.equal((await get('POST')).status, 405);
+test('only GET on the route itself', () => {
+  const { get } = install({ env: {} });
+  assert.equal(get('POST').status, 405);
 });
