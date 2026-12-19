@@ -5347,6 +5347,7 @@
       "src/cityPois.js",
       "src/cockpitChart.js",
       "src/cockpitCloudEffects.js",
+      "src/kr/cacheStats.js",
       "src/cockpitLook.js",
       "src/cockpitMath.js",
       "src/cockpitOrbital.js",

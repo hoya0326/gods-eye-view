@@ -42,6 +42,8 @@ export class SourceStatusError extends Error {
  * @param {number | (() => number)} [options.callsPerRefresh] Upstream calls one refresh makes.
  * @param {number} [options.intervalMs] Fixed interval; otherwise the budget decides.
  * @param {number} [options.timeoutMs] Abort one refresh after this long.
+ * @param {{save(entry: object): boolean} | null} [options.store] Snapshot
+ *   store (./snapshots.js); every successful refresh is offered to it.
  * @param {() => number} [options.now]
  */
 export function createCachePoller({
@@ -54,6 +56,7 @@ export function createCachePoller({
   callsPerRefresh = 1,
   intervalMs = null,
   timeoutMs = 30_000,
+  store = null,
   now = Date.now,
 }) {
   let entry = Object.freeze({
@@ -92,11 +95,20 @@ export function createCachePoller({
       const items = await fetchItems(controller.signal);
       if (!Array.isArray(items))
         throw new Error('adapter returned no item list');
-      return set(
+      const fresh = set(
         items.length ? 'ok' : 'empty',
         items,
         new Date(now()).toISOString(),
       );
+      try {
+        store?.save(fresh);
+      } catch (error) {
+        // History is a bonus: a full disk must not take the live layer down.
+        console.warn(
+          `[kr-poller] ${layer}: snapshot not saved (${error?.message || error})`,
+        );
+      }
+      return fresh;
     } catch (error) {
       const status = CACHE_STATUSES.includes(error?.status)
         ? error.status

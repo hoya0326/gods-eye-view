@@ -21,6 +21,7 @@ import { publicTransitCatalog } from '../../../src/data/transitFeeds.js';
 import { transitResponseHeaders } from '../../../src/data/transitProxy.js';
 import { createCallBudget } from './budget.js';
 import { createCachePoller } from './poller.js';
+import { sharedSnapshots } from './snapshots.js';
 import {
   GWANGJU_CITY_CODE,
   fetchGwangjuBus,
@@ -89,13 +90,16 @@ function readSettings(env) {
 
 /**
  * @param {{env?: Record<string, string|undefined>, fetchImpl?: typeof fetch,
- *   budget?: ReturnType<typeof createCallBudget>, autoStart?: boolean}} [options]
+ *   budget?: ReturnType<typeof createCallBudget>, autoStart?: boolean,
+ *   store?: object|null}} [options] `store` defaults to the shared snapshot
+ *   store when the poller auto-starts (the dev server), else none (tests).
  */
 export function gwangjuBusProxy({
   env = process.env,
   fetchImpl = fetch,
   budget = createCallBudget(),
   autoStart = true,
+  store = autoStart ? sharedSnapshots : null,
 } = {}) {
   const configured = () => {
     const { serviceKey, routeIds } = readSettings(env);
@@ -106,6 +110,7 @@ export function gwangjuBusProxy({
     source: GWANGJU_BUS_SOURCE,
     api: 'tago-bus-location',
     budget,
+    store,
     configured,
     callsPerRefresh: () => Math.max(1, readSettings(env).routeIds.length),
     fetchItems: (signal) =>
