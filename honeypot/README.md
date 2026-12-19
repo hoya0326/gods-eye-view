@@ -76,7 +76,7 @@ sudo apt install -y iptables-persistent   # 재부팅 후에도 유지
 
 ```bash
 sudo mkdir -p /opt/gev-honeypot /var/lib/gev-honeypot
-sudo cp collector.py api.py /opt/gev-honeypot/
+sudo cp collector.py api.py report.py /opt/gev-honeypot/
 sudo python3 -m venv /opt/gev-honeypot/venv
 sudo /opt/gev-honeypot/venv/bin/pip install geoip2
 sudo chown -R cowrie: /var/lib/gev-honeypot
@@ -136,6 +136,42 @@ sudo systemctl daemon-reload && sudo systemctl enable --now gev-collector gev-ap
 curl -s -H "Authorization: Bearer <토큰>" 'http://127.0.0.1:8022/v1/attacks?hours=24' | head -c 400
 ```
 
+### 주간 보고서 (선택)
+
+`report.py`는 지난주(월~일, 한국 시간)를 HTML 한 장으로 만든다: 종류별 건수와 지난주 대비 증감, 날짜별 막대그래프, 공격이 많이 온 나라 5곳. IP 원본은 넣지 않는다. 매주 월요일 09:10에 돌리는 타이머:
+
+```ini
+# /etc/systemd/system/gev-report.service
+[Unit]
+Description=GEV honeypot weekly report
+[Service]
+Type=oneshot
+User=cowrie
+EnvironmentFile=/etc/gev-honeypot.env
+Environment=REPORT_DIR=/var/lib/gev-honeypot/reports
+ExecStart=/opt/gev-honeypot/venv/bin/python /opt/gev-honeypot/report.py
+```
+
+```ini
+# /etc/systemd/system/gev-report.timer
+[Unit]
+Description=GEV honeypot weekly report, Monday 09:10 KST
+[Timer]
+OnCalendar=Mon *-*-* 09:10:00 Asia/Seoul
+Persistent=true
+[Install]
+WantedBy=timers.target
+```
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl enable --now gev-report.timer
+sudo systemctl start gev-report   # 지금 한 번 만들어 보기
+# 로컬 PC로 가져오기 (브라우저로 열고, 인쇄 → PDF로 저장하면 발표 자료가 된다)
+scp -P 22222 'ubuntu@<VM 공인 IP>:/var/lib/gev-honeypot/reports/*.html' .
+```
+
+지난 주를 다시 만들려면 `report.py --week 2026-W51`. 원시 행은 `RAW_RETENTION_DAYS`(기본 30일)만 남으므로 그보다 오래된 주는 만들 수 없다. 지난주 대비 증감은 지난주 전체가 DB에 있을 때만 나온다 (처음 두 주는 "지난주 자료 없음").
+
 ## 4. 로컬 PC에서 연결
 
 SSH 터널 (켜 두는 동안만 지구본에 데이터가 들어온다):
@@ -181,5 +217,5 @@ HONEYPOT_API_TOKEN=<VM과 같은 토큰>
 ## 테스트
 
 ```bash
-python3 -m unittest discover -s honeypot/tests -v   # 표준 라이브러리만, geoip2 불필요
+python3 -m unittest discover -s honeypot/tests -v   # 표준 라이브러리만, geoip2 불필요 (collector·api·report)
 ```
