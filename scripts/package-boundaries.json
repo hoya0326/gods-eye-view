@@ -5341,6 +5341,8 @@
       "src/cctvFocusRequest.js",
       "src/celestialRing.js",
       "src/keyholeFade.js",
+      "src/kr/catalog.js",
+      "src/kr/honeypot.js",
       "src/kr/profile.js",
       "src/cityPois.js",
       "src/cockpitChart.js",
