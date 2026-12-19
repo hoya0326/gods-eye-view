@@ -28,11 +28,14 @@ export function unitLabel(unit) {
 
 /**
  * What goes between a number and its unit label: a no-break space, except
- * before a Japanese unit word, which follows the number directly (5分, 1時間).
+ * before a Japanese or Korean unit word, which follows the number directly
+ * (5分, 1時間, 5분).
  */
 export function quantitySeparator(label) {
-  return getLocale() === 'ja' &&
-    /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(label)
+  return /^(?:ja|ko)$/.test(getLocale()) &&
+    /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+      label,
+    )
     ? ''
     : '\u00a0';
 }
