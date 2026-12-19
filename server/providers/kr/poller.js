@@ -19,6 +19,10 @@ export const CACHE_STATUSES = Object.freeze([
   'no_key',
 ]);
 
+import { sharedNotifier } from './notify.js';
+
+const FAILURE_STATUSES = new Set(['error', 'quota_exceeded']);
+
 /** Thrown by an adapter to report a specific cache status (e.g. quota_exceeded). */
 export class SourceStatusError extends Error {
   constructor(status, message = status) {
@@ -45,6 +49,11 @@ export class SourceStatusError extends Error {
  * @param {{save(entry: object): boolean} | null} [options.store] Snapshot
  *   store (./snapshots.js); every successful refresh is offered to it.
  * @param {() => number} [options.now]
+ * @param {(entry: object, previous: object) => {key: string, text: string}[]} [options.alerts]
+ *   Layer rules for "something important happened" (e.g. a strike near
+ *   Gwangju), run after each refresh; each result goes to `notifier`.
+ * @param {ReturnType<import('./notify.js').createNotifier>} [options.notifier]
+ *   Also told when the source starts failing (error / quota_exceeded).
  */
 export function createCachePoller({
   layer,
@@ -58,6 +67,8 @@ export function createCachePoller({
   timeoutMs = 30_000,
   store = null,
   now = Date.now,
+  alerts = null,
+  notifier = sharedNotifier,
 }) {
   let entry = Object.freeze({
     layer,
@@ -122,9 +133,35 @@ export function createCachePoller({
     }
   }
 
+  function notify(next, previous) {
+    if (!notifier.configured()) return;
+    const out = [];
+    if (FAILURE_STATUSES.has(next.status) && next.status !== previous.status) {
+      out.push({
+        key: `${layer}:status:${next.status}`,
+        text: `${source} 수집 실패 (${next.status}). 마지막 성공: ${next.fetchedAt ?? '없음'}`,
+      });
+    }
+    try {
+      if (alerts) out.push(...alerts(next, previous));
+    } catch (error) {
+      console.warn(
+        `[kr-poller] ${layer}: alert rule failed (${error?.message})`,
+      );
+    }
+    for (const alert of out) notifier.send(alert); // fire and forget: never slows a poll
+  }
+
+  async function refreshAndNotify() {
+    const previous = entry;
+    const next = await refresh();
+    notify(next, previous);
+    return next;
+  }
+
   /** Run one refresh now; concurrent callers share it. */
   function pollOnce() {
-    inFlight ??= refresh().finally(() => {
+    inFlight ??= refreshAndNotify().finally(() => {
       inFlight = null;
     });
     return inFlight;
