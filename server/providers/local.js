@@ -46,6 +46,7 @@ import { cycloneProxy } from './cyclones.js';
 import { windProxy } from './wind.js';
 import { libraryProxy } from './library.js';
 import { layerCountsEndpoint } from './common/layerCounts.js';
+import { airKoreaProxy } from './kr/airKorea.js';
 
 /**
  * Construct the local provider plugins in their established order.
@@ -110,6 +111,7 @@ function localProviderPlugins({
     newsProxy(),
     inaturalistProxy(),
     acartiaProxy(),
+    airKoreaProxy(), // 한국판: 에어코리아 미세먼지 (/api/kr/air-quality)
     layerCountsEndpoint(countReaders),
     keySetupEndpoint(),
   ];
