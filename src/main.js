@@ -3,6 +3,7 @@ import { startPageLocale } from './i18n/page.js';
 import { describeError } from './app/errors.js';
 import { t } from './i18n/index.js';
 import { PHOTON_SETTING as photonSetting } from './search/photonSetting.js';
+import { createKrAirQualitySource } from './kr/airQuality.js';
 
 // The page's language loads before any view renders: its catalog, then the
 // application that renders in it.
@@ -15,6 +16,8 @@ const application = startPageLocale(document).then(() =>
         ? {}
         : { endpoints: { photon: photonSetting } },
     allowQaRegistration: import.meta.env.DEV,
+    // 한국판: 대기질 레이어에 에어코리아 측정망을 더한다.
+    sources: { 'air-quality': createKrAirQualitySource() },
   }),
 );
 

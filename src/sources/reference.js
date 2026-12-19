@@ -11,9 +11,10 @@ import { createWildlifeSightingsSource } from '../layers/wildlifeSightings/sourc
  * call naming none asks every network and returns the stations of those
  * that answer, so a network switched off or without its key does not stand
  * for the whole feed. Every network failing rejects with the first failure.
+ * `options` go to `createAirQualitySource` (a host's own `providers`).
  */
-function createReferenceAirQualitySource() {
-  const source = createAirQualitySource();
+export function createReferenceAirQualitySource(options) {
+  const source = createAirQualitySource(options);
   return {
     ...source,
     async getSnapshot(request = {}) {
