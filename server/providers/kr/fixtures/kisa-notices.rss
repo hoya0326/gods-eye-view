@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic sample in RSS 2.0 shape; the live 보호나라 feed shape is not yet confirmed. -->
+<rss version="2.0">
+  <channel>
+    <title>KISA 보호나라 보안공지</title>
+    <link>https://www.boho.or.kr/</link>
+    <item>
+      <title><![CDATA[Apple 제품 보안 업데이트 권고]]></title>
+      <link>https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&amp;nttId=71900</link>
+      <pubDate>Fri, 18 Dec 2026 10:00:00 +0900</pubDate>
+    </item>
+    <item>
+      <title>Ivanti 제품 보안 업데이트 &amp; 조치 권고</title>
+      <link>https://www.boho.or.kr/kr/bbs/view.do?bbsId=B0000133&amp;nttId=71899</link>
+      <pubDate>Thu, 17 Dec 2026 16:30:00 +0900</pubDate>
+    </item>
+    <item>
+      <title>링크가 바깥 사이트인 항목</title>
+      <link>javascript:alert(1)</link>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 +0900</pubDate>
+    </item>
+  </channel>
+</rss>

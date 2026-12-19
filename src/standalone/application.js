@@ -11,6 +11,7 @@ import { applyDocumentTranslations, followPageLocale } from '../i18n/page.js';
 import { mountApplicationViews } from '../ui/views/index.js';
 import { createGoogleTokenSource } from '../maps/googleTokens.js';
 import { withKrLayers } from '../kr/catalog.js';
+import { mountKrThreatPanel } from '../kr/threatPanel.js';
 
 // The existing controls and layer catalog contain page-scoped state.
 let constructed = false;
@@ -45,6 +46,8 @@ export function createStandaloneApplication({
   // translated here and after every language switch.
   // Views render the page's markup; wiring reads it.
   mountApplicationViews(document);
+  // 한국판: 위협 피드·취약점 패널을 왼쪽 스택에 덧붙인다 (PanelChrome보다 먼저).
+  mountKrThreatPanel(document);
   applyDocumentTranslations(document);
   const loadingScreen = document.getElementById('loading-screen');
   const loaderStatus = loadingScreen.querySelector('.loader-status');
