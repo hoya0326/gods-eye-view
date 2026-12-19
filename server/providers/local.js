@@ -50,6 +50,7 @@ import { layerCountsEndpoint } from './common/layerCounts.js';
 import { honeypotProxy } from './kr/honeypot.js';
 import { kmaLightningProxy } from './kr/kmaLightning.js';
 import { publicLookupProxy } from './kr/publicLookup.js';
+import { airKoreaProxy } from './kr/airKorea.js';
 
 /**
  * Construct the local provider plugins in their established order.
@@ -118,6 +119,7 @@ function localProviderPlugins({
     honeypotProxy(), // 한국판: 허니팟 공격 레이어 (계획서 7.4)
     kmaLightningProxy(), // 한국판: 기상청 낙뢰 (/api/kr/lightning)
     publicLookupProxy(),
+    airKoreaProxy(), // 한국판: 에어코리아 미세먼지 (/api/kr/air-quality)
     layerCountsEndpoint(countReaders),
     keySetupEndpoint(),
   ];
